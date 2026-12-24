@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXA Learn — Interactive Study Hub (Grades 2–8)</title>
+  <style>
+    :root {
+      --bg-1: #070d1f;
+      --bg-2: #171547;
+      --bg-3: #063f35;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --glass: rgba(255, 255, 255, 0.12);
+      --glass-strong: rgba(255, 255, 255, 0.2);
+      --glass-border: rgba(255, 255, 255, 0.28);
+      --primary: #38bdf8;
+      --accent: #34d399;
+      --accent-dark: #065f46;
+      --gold: #fbbf24;
+      --pink: #f472b6;
+      --danger: #fb7185;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      line-height: 1.6;
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 48%, var(--bg-3) 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+      z-index: -1;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .orb-1 { width: 390px; height: 390px; background: #38bdf8; top: -90px; left: -90px; }
+    .orb-2 { width: 430px; height: 430px; background: #a855f7; bottom: -110px; right: -90px; animation-duration: 17s; animation-delay: -4s; }
+    .orb-3 { width: 300px; height: 300px; background: #34d399; top: 44%; left: 50%; animation-duration: 21s; animation-delay: -8s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -35px) scale(1.08); }
+      100% { transform: translate(-30px, 30px) scale(0.95); }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin: 1rem auto 0;
+      max-width: 1340px;
+      padding: 1.1rem 1.6rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.95rem; }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: #0f172a;
+      background: linear-gradient(135deg, #38bdf8, #34d399, #fbbf24);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.6);
+      animation: floatGentle 4s ease-in-out infinite;
+    }
+
+    h1, h2, h3, h4 { margin: 0 0 0.45rem; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+    .stats { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .badge {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #f8fafc;
+      padding: 0.42rem 0.88rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .badge-stars {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    .container { max-width: 1340px; margin: 1.2rem auto 2.5rem; padding: 0 1rem; }
+
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 1.4rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .grade-picker { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .grade-picker label { font-weight: 800; font-size: 1rem; }
+
+    select {
+      padding: 0.65rem 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 210px;
+    }
+
+    .mode-tabs { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .mode-tab {
+      padding: 0.65rem 1.1rem;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .mode-tab:hover { transform: translateY(-2px); background: var(--glass-strong); }
+    .mode-tab[aria-selected="true"] {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #0f172a;
+      border-color: transparent;
+    }
+
+    .panel { padding: 1.45rem; margin-bottom: 1.15rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 335px 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .grade-progress-bar-wrap {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 0.55rem 0 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .grade-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.35s ease;
+    }
+
+    .lesson-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+    .lesson-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 0.95rem;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font: inherit;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .lesson-btn:hover { transform: translateX(4px); background: rgba(255, 255, 255, 0.17); }
+    .lesson-btn[aria-current="true"] {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.24);
+      font-weight: 700;
+    }
+    .lesson-btn:focus-visible, .btn:focus-visible, select:focus-visible, .mode-tab:focus-visible, .chapter-pill:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .done-pill {
+      background: #10b981;
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill {
+      display: inline-block;
+      background: rgba(52, 211, 153, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #d1fae5;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .lesson-body, .book-page {
+      font-size: 1.07rem;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.48);
+      padding: 1.15rem 1.3rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .example-box {
+      margin-top: 0.9rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.15);
+      border-left: 4px solid var(--primary);
+    }
+
+    .btn {
+      padding: 0.72rem 1.2rem;
+      border-radius: 14px;
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #34d399); color: #0f172a; }
+    .btn-fun { background: linear-gradient(135deg, #fbbf24, #f472b6); color: #0f172a; }
+    .btn-next { background: linear-gradient(135deg, #34d399, #10b981); color: #052e16; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.12); border: 1px solid var(--glass-border); color: var(--text); }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; align-items: center; }
+
+    .activity-box {
+      margin-top: 1.15rem;
+      padding: 1.15rem;
+      border-radius: 16px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      display: none;
+    }
+    .activity-box.show { display: block; animation: floatGentle 6s ease-in-out infinite; }
+
+    .video-box {
+      margin-top: 1.3rem;
+      padding: 1.1rem;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 14px;
+      margin-top: 0.65rem;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+
+    .quiz-box {
+      margin-top: 1.4rem;
+      padding-top: 1.15rem;
+      border-top: 1px dashed var(--glass-border);
+    }
+
+    .passed-banner {
+      display: none;
+      margin-bottom: 0.9rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.24);
+      border: 1px solid #34d399;
+      color: #ecfdf5;
+      font-weight: 700;
+    }
+    .passed-banner.show { display: block; }
+
+    fieldset.quiz-fieldset {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+      margin: 0 0 1rem;
+    }
+    fieldset.quiz-fieldset legend {
+      font-weight: 700;
+      font-size: 1.03rem;
+      padding: 0 0.45rem;
+    }
+
+    .quiz-options { display: grid; gap: 0.55rem; margin-top: 0.5rem; }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.72rem 0.95rem;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .option-label:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .feedback { margin-top: 0.85rem; font-weight: 700; min-height: 1.4rem; }
+    .feedback.ok { color: #6ee7b7; }
+    .feedback.err { color: #fda4af; }
+
+    .chapter-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.85rem 0 1rem; }
+    .chapter-pill {
+      padding: 0.45rem 0.88rem;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chapter-pill[aria-pressed="true"] {
+      background: var(--accent);
+      color: #052e16;
+      border-color: transparent;
+    }
+
+    .sync-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 1rem 0 2.2rem;
+    }
+    footer a { color: var(--primary); font-weight: 700; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">NL</span>
+      <div>
+        <h1>NEXA Learn</h1>
+        <p class="subtitle">Interactive Study Hub • Grades 2–8 • Lessons, Books, Songs &amp; Activities</p>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span id="starsBadge" class="badge badge-stars">⭐ 0 Stars</span>
+      <span id="gradeProgressBadge" class="badge">Grade 2: 0 / 0</span>
+      <span id="progressBadge" class="badge">Overall: 0 / 0</span>
+      <span id="booksBadge" class="badge">Books: 0 / 0</span>
+      <button id="resetBtn" class="btn btn-ghost" type="button">Reset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="control-bar glass" aria-label="Grade and section controls">
+      <div class="grade-picker">
+        <label for="gradeSelect">Select Grade:</label>
+        <select id="gradeSelect" aria-label="Select Grade Level">
+          <option value="2">Grade 2 (Ages ~8)</option>
+          <option value="3">Grade 3 (Ages ~9)</option>
+          <option value="4">Grade 4 (Ages ~10)</option>
+          <option value="5">Grade 5 (Ages ~11)</option>
+          <option value="6">Grade 6 (Ages ~12)</option>
+          <option value="7">Grade 7 (Ages ~13)</option>
+          <option value="8">Grade 8 (Ages ~14)</option>
+        </select>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Learning sections">
+        <button class="mode-tab" role="tab" aria-selected="true" aria-controls="lessonsMode" data-mode="lessons" type="button">Lessons &amp; Songs</button>
+        <button class="mode-tab" role="tab" aria-selected="false" aria-controls="booksMode" data-mode="books" type="button">Grade Student Books</button>
+      </div>
+    </section>
+
+    <!-- LESSONS MODE -->
+    <section id="lessonsMode" class="layout" role="tabpanel">
+      <aside class="panel glass">
+        <h3>Lessons for <span id="sidebarGradeLabel">Grade 2</span></h3>
+        <div class="grade-progress-bar-wrap" aria-hidden="true">
+          <div id="gradeProgressBar" class="grade-progress-bar"></div>
+        </div>
+        <ul id="lessonList" class="lesson-list"></ul>
+
+        <div class="sync-box">
+          <button id="exportProgressBtn" class="btn btn-ghost" type="button">Export Progress</button>
+          <button id="importProgressBtn" class="btn btn-ghost" type="button">Import Progress</button>
+          <input id="importFileInput" type="file" accept="application/json" class="hidden" />
+        </div>
+      </aside>
+
+      <article class="panel glass">
+        <span id="lessonTag" class="pill">Grade 2</span>
+        <h2 id="lessonTitle">Select a lesson</h2>
+        <p id="lessonBody" class="lesson-body"></p>
+
+        <div class="actions-row">
+          <button id="finishReadingBtn" class="btn btn-fun" type="button">
+            ✨ I Finished Reading! Unlock Activity
+          </button>
+          <button id="openBookForGradeBtn" class="btn btn-ghost" type="button">
+            📖 Open This Grade's Book
+          </button>
+        </div>
+
+        <div id="activityBox" class="activity-box">
+          <h3>🎉 Awesome Reader! Your Fun Activity:</h3>
+          <p id="activityText"></p>
+        </div>
+
+        <!-- EMBEDDED YOUTUBE VIDEO -->
+        <div class="video-box">
+          <h3 id="videoTitle">🎵 Happy Learning Song &amp; Video</h3>
+          <div class="video-wrap">
+            <iframe
+              id="lessonVideo"
+              src=""
+              title="Embedded YouTube learning video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+
+        <!-- ACCESSIBLE UNTIMED QUIZ -->
+        <div class="quiz-box">
+          <h3>Quick Check Quiz (No Timer)</h3>
+          <div id="alreadyPassedBanner" class="passed-banner" role="status">
+            ✓ Already Passed — Great job! You can still review or jump to the next lesson.
+          </div>
+
+          <fieldset class="quiz-fieldset">
+            <legend id="quizQuestion"></legend>
+            <div id="quizOptions" class="quiz-options"></div>
+          </fieldset>
+
+          <div class="actions-row">
+            <button id="submitQuizBtn" class="btn btn-primary" type="button">Check Answer</button>
+            <button id="nextBtn" class="btn btn-next hidden" type="button">Next Lesson →</button>
+          </div>
+          <div id="quizFeedback" class="feedback" role="status" aria-live="polite"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- STUDENT BOOKS MODE -->
+    <section id="booksMode" class="layout hidden" role="tabpanel">
+      <aside class="panel glass">
+        <h3>Books Library (<span id="bookGradeLabel">Grade 2</span>)</h3>
+        <ul id="bookList" class="lesson-list"></ul>
+      </aside>
+
+      <article class="panel glass">
+        <span id="bookTag" class="pill">Student Book</span>
+        <h2 id="bookTitle">Select a book</h2>
+        <div id="chapterPills" class="chapter-pills" role="group" aria-label="Book units"></div>
+        <div id="bookPage" class="book-page"></div>
+        <div class="actions-row">
+          <button id="markBookReadBtn" class="btn btn-primary" type="button">
+            ✅ Mark Book Completed (+25 Stars)
+          </button>
+          <span id="bookStatus" class="feedback" role="status" aria-live="polite"></span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Made with ✨ by <strong>NEXA Learn</strong> • Telegram feedback:
+    <a href="https://t.me/junior_2330" target="_blank" rel="noopener">@junior_2330</a>
+  </footer>
+
+  <script>
+    const CURRICULUM = {
+      2: [
+        {
+          id: "g2-math",
+          subject: "Math",
+          title: "Place Value & Tens",
+          body: "Numbers are built from tens and ones. In 34, there are 3 tens (30) and 4 ones (4).",
+          activity: "Collect 25 pencils or beans at home, group them into piles of 10, and count the tens and ones!",
+          videoTitle: "🎵 Happy Math Song: Counting & Place Value",
+          videoUrl: "https://www.youtube.com/embed/eC_tJ564W4Y",
+          quiz: {
+            question: "How many tens are in the number 52?",
+            options: ["2 tens", "5 tens", "52 tens"],
+            answerIndex: 1,
+            hint: "Look at the first digit on the left — that is the tens place.",
+            explanation: "In 52, the 5 is in the tens place (50) and the 2 is in the ones place."
+          }
+        },
+        {
+          id: "g2-sci",
+          subject: "Science",
+          title: "States of Matter",
+          body: "Water can be a solid (ice), a liquid (water), or a gas (steam) depending on temperature.",
+          activity: "Draw 3 happy characters: Ice Cube (Solid), Water Drop (Liquid), and Steam Cloud (Gas).",
+          videoTitle: "🎵 Fun Science Song: Solid, Liquid, Gas",
+          videoUrl: "https://www.youtube.com/embed/C33WdI64FiY",
+          quiz: {
+            question: "Which form of water is a solid?",
+            options: ["Steam", "Ice", "Rain"],
+            answerIndex: 1,
+            hint: "Think about which one keeps its shape when you hold it.",
+            explanation: "Ice is frozen water and holds its shape, so it is a solid."
+          }
+        }
+      ],
+      3: [
+        {
+          id: "g3-eng",
+          subject: "English",
+          title: "Nouns & Verbs",
+          body: "A noun names a person, place, or thing. A verb shows action like reading, running, or singing.",
+          activity: "Act out 3 verbs (jump, clap, dance), then point to 3 nouns in your room!",
+          videoTitle: "🎵 Happy Grammar Song: Nouns & Verbs",
+          videoUrl: "https://www.youtube.com/embed/8p5o2w5Q6nQ",
+          quiz: {
+            question: "Which word is a verb in 'Sara reads a book'?",
+            options: ["Sara", "reads", "book"],
+            answerIndex: 1,
+            hint: "Ask yourself: which word shows what someone is doing?",
+            explanation: "'Reads' is the action word, so it is the verb."
+          }
+        },
+        {
+          id: "g3-math",
+          subject: "Math",
+          title: "Multiplication as Groups",
+          body: "Multiplication is fast repeated addition. 3 × 4 means 3 equal groups of 4 (4 + 4 + 4 = 12).",
+          activity: "Make 3 groups of 3 coins and count them together to see 3 × 3 = 9.",
+          videoTitle: "🎵 Multiplication Song for Kids",
+          videoUrl: "https://www.youtube.com/embed/eC_tJ564W4Y",
+          quiz: {
+            question: "What is 3 × 4?",
+            options: ["7", "12", "15"],
+            answerIndex: 1,
+            hint: "Add 4 + 4 + 4.",
+            explanation: "Three groups of four equals 12."
+          }
+        }
+      ],
+      4: [
+        {
+          id: "g4-math",
+          subject: "Math",
+          title: "Fractions Basics",
+          body: "A fraction shows equal parts of a whole. One slice out of 4 equal slices is 1/4.",
+          activity: "Fold a paper into 4 equal parts and color 1/4 your favorite color!",
+          videoTitle: "🎵 Fun Fractions Song for Kids",
+          videoUrl: "https://www.youtube.com/embed/lTCEUTX0w0E",
+          quiz: {
+            question: "Which fraction represents one-fourth?",
+            options: ["1/4", "4/1", "3/4"],
+            answerIndex: 0,
+            hint: "The top number is 1 part out of 4 total equal parts.",
+            explanation: "1/4 means 1 out of 4 equal parts."
+          }
+        },
+        {
+          id: "g4-sci",
+          subject: "Science",
+          title: "Food Chains",
+          body: "Energy moves from the sun to plants (producers), then to animals (consumers).",
+          activity: "Draw a 3-step food chain from your area (example: Grass → Cow → Human).",
+          videoTitle: "🎵 Food Chain Learning Video",
+          videoUrl: "https://www.youtube.com/embed/xuivYRmIekE",
+          quiz: {
+            question: "Which organism is a producer in a food chain?",
+            options: ["Lion", "Green plant", "Rabbit"],
+            answerIndex: 1,
+            hint: "Producers make their own food using sunlight.",
+            explanation: "Green plants produce their own food via photosynthesis."
+          }
+        }
+      ],
+      5: [
+        {
+          id: "g5-sci",
+          subject: "Science",
+          title: "Photosynthesis",
+          body: "Green plants use sunlight, water, and carbon dioxide to make food and release oxygen.",
+          activity: "Sketch a plant with arrows for sunlight, water, CO₂ going in, and oxygen coming out.",
+          videoTitle: "🎵 The Photosynthesis Song",
+          videoUrl: "https://www.youtube.com/embed/xuivYRmIekE",
+          quiz: {
+            question: "What gas do plants release during photosynthesis?",
+            options: ["Nitrogen", "Oxygen", "Argon"],
+            answerIndex: 1,
+            hint: "It is the gas humans and animals need to breathe.",
+            explanation: "Plants release oxygen as a byproduct of photosynthesis."
+          }
+        },
+        {
+          id: "g5-math",
+          subject: "Math",
+          title: "Perimeter & Area",
+          body: "Perimeter is the distance around a shape. Area is the space inside it (length × width).",
+          activity: "Measure a notebook cover and calculate its perimeter and area.",
+          videoTitle: "🎵 Perimeter & Area Song",
+          videoUrl: "https://www.youtube.com/embed/bIKmw0aTHic",
+          quiz: {
+            question: "What is the area of a 5 cm by 3 cm rectangle?",
+            options: ["8 cm²", "15 cm²", "16 cm²"],
+            answerIndex: 1,
+            hint: "Multiply length × width.",
+            explanation: "5 × 3 = 15 square centimeters."
+          }
+        }
+      ],
+      6: [
+        {
+          id: "g6-math",
+          subject: "Math",
+          title: "Ratios",
+          body: "A ratio compares two quantities, like 2 apples to 3 oranges (written 2:3).",
+          activity: "Count the ratio of spoons to forks in your kitchen and simplify it!",
+          videoTitle: "🎵 Ratios Song & Fun Examples",
+          videoUrl: "https://www.youtube.com/embed/bIKmw0aTHic",
+          quiz: {
+            question: "What is the simplified ratio of 4 pens to 4 pencils?",
+            options: ["1:1", "4:2", "2:4"],
+            answerIndex: 0,
+            hint: "Divide both numbers by 4.",
+            explanation: "4 ÷ 4 = 1, so 4:4 simplifies to 1:1."
+          }
+        },
+        {
+          id: "g6-eng",
+          subject: "English",
+          title: "Main Idea & Supporting Details",
+          body: "The main idea is the big point of a paragraph. Supporting details prove or explain it.",
+          activity: "Read one paragraph in your book and write its main idea in one short sentence.",
+          videoTitle: "🎵 Reading Skills Video",
+          videoUrl: "https://www.youtube.com/embed/8p5o2w5Q6nQ",
+          quiz: {
+            question: "What do supporting details do?",
+            options: ["Explain the main idea", "Replace the title", "End the story"],
+            answerIndex: 0,
+            hint: "Think about what gives evidence for the main point.",
+            explanation: "Supporting details explain and back up the main idea."
+          }
+        }
+      ],
+      7: [
+        {
+          id: "g7-sci",
+          subject: "Science",
+          title: "Cells — Building Blocks",
+          body: "All living organisms are made of cells. Plant cells have a cell wall and chloroplasts.",
+          activity: "Design a comic-book hero inspired by the nucleus or cell wall!",
+          videoTitle: "🎵 Fun Cell Song for Students",
+          videoUrl: "https://www.youtube.com/embed/rABKB5aS2Zg",
+          quiz: {
+            question: "Which structure is found in plant cells but not animal cells?",
+            options: ["Nucleus", "Cell wall", "Cytoplasm"],
+            answerIndex: 1,
+            hint: "It gives plants a rigid, box-like shape.",
+            explanation: "Plant cells have a rigid cell wall; animal cells do not."
+          }
+        },
+        {
+          id: "g7-math",
+          subject: "Math",
+          title: "Integers & Number Line",
+          body: "Integers include positive numbers, negative numbers, and zero on a number line.",
+          activity: "Draw a number line from -5 to +5 and jump from -2 to +3.",
+          videoTitle: "🎵 Integers Song & Examples",
+          videoUrl: "https://www.youtube.com/embed/bIKmw0aTHic",
+          quiz: {
+            question: "What is -3 + 5?",
+            options: ["-8", "2", "-2"],
+            answerIndex: 1,
+            hint: "Start at -3 and move 5 steps to the right.",
+            explanation: "Moving 5 steps right from -3 lands on 2."
+          }
+        }
+      ],
+      8: [
+        {
+          id: "g8-cs",
+          subject: "Digital Literacy",
+          title: "Algorithms & Logic",
+          body: "An algorithm is a clear step-by-step set of instructions used to solve a problem.",
+          activity: "Write a 5-step algorithm for brushing teeth or packing your school bag.",
+          videoTitle: "🎵 Happy Coding & Algorithms Video",
+          videoUrl: "https://www.youtube.com/embed/Da5TOXCwLSg",
+          quiz: {
+            question: "What is a key feature of a good algorithm?",
+            options: ["Random guessing", "Clear step-by-step order", "No end condition"],
+            answerIndex: 1,
+            hint: "Think about what makes a recipe easy to follow.",
+            explanation: "A good algorithm is clear, ordered, and reaches a result."
+          }
+        },
+        {
+          id: "g8-sci",
+          subject: "Science",
+          title: "Speed, Distance & Time",
+          body: "Average speed equals total distance divided by total time (speed = distance ÷ time).",
+          activity: "Calculate the speed of a bus that travels 100 km in 2 hours.",
+          videoTitle: "🎵 Speed & Motion Explained",
+          videoUrl: "https://www.youtube.com/embed/C33WdI64FiY",
+          quiz: {
+            question: "If a bicycle travels 30 km in 2 hours, what is its average speed?",
+            options: ["15 km/h", "60 km/h", "32 km/h"],
+            answerIndex: 0,
+            hint: "Divide 30 by 2.",
+            explanation: "30 km ÷ 2 hours = 15 km/h."
+          }
+        }
+      ]
+    };
+
+    const BOOKS = {
+      2: [
+        {
+          id: "book-g2-math",
+          title: "Grade 2 Mathematics Reader",
+          subject: "Math",
+          chapters: [
+            { heading: "Unit 1: Counting & Patterns", text: "Skip counting helps you spot number patterns quickly.", example: "Example: 5, 10, 15, 20, 25 (add 5 each time)." },
+            { heading: "Unit 2: Addition & Subtraction", text: "Split numbers into tens and ones to add easily.", example: "Example: 24 + 13 = (20 + 10) + (4 + 3) = 37." }
+          ]
+        }
+      ],
+      3: [
+        {
+          id: "book-g3-eng",
+          title: "Grade 3 English & Reading Book",
+          subject: "English",
+          chapters: [
+            { heading: "Unit 1: Complete Sentences", text: "Every sentence begins with a capital letter and ends with punctuation.", example: "Example: Can you help me read?" },
+            { heading: "Unit 2: Main Idea", text: "The main idea tells what the paragraph is mostly about.", example: "Example: Dogs need food, water, and exercise daily." }
+          ]
+        }
+      ],
+      4: [
+        {
+          id: "book-g4-math",
+          title: "Grade 4 Fractions & Geometry",
+          subject: "Math",
+          chapters: [
+            { heading: "Unit 1: Equivalent Fractions", text: "Different fractions can show the exact same amount.", example: "Example: 1/2 = 2/4 = 4/8." }
+          ]
+        }
+      ],
+      5: [
+        {
+          id: "book-g5-sci",
+          title: "Grade 5 Integrated Science Book",
+          subject: "Science",
+          chapters: [
+            { heading: "Unit 1: Ecosystems", text: "Producers, consumers, and decomposers depend on one another.", example: "Example: Sun → Grass → Rabbit." }
+          ]
+        }
+      ],
+      6: [
+        {
+          id: "book-g6-math",
+          title: "Grade 6 Ratios & Proportions",
+          subject: "Math",
+          chapters: [
+            { heading: "Unit 1: Unit Rates", text: "A unit rate compares a quantity to 1.", example: "Example: 120 km in 2 hours = 60 km/h." }
+          ]
+        }
+      ],
+      7: [
+        {
+          id: "book-g7-bio",
+          title: "Grade 7 Biology Student Book",
+          subject: "Science",
+          chapters: [
+            { heading: "Unit 1: Cells to Organs", text: "Similar cells form tissues; tissues form organs.", example: "Example: Muscle cells → Muscle tissue → Heart." }
+          ]
+        }
+      ],
+      8: [
+        {
+          id: "book-g8-cs",
+          title: "Grade 8 Digital & Logic Handbook",
+          subject: "Computer",
+          chapters: [
+            { heading: "Unit 1: Input, Process, Output", text: "Computers receive input, process data, and produce output.", example: "Example: Keyboard → CPU → Screen." }
+          ]
+        }
+      ]
+    };
+
+    const KEYS = {
+      passed: "nexa_learn_v4_passed",
+      read: "nexa_learn_v4_read",
+      books: "nexa_learn_v4_books",
+      stars: "nexa_learn_v4_stars"
+    };
+
+    const VALID_LESSON_IDS = new Set(
+      Object.values(CURRICULUM).flat().map((l) => l.id)
+    );
+    const VALID_BOOK_IDS = new Set(
+      Object.values(BOOKS).flat().map((b) => b.id)
+    );
+
+    function loadSafeIdSet(key, validSet) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return new Set();
+        return new Set(parsed.filter((id) => typeof id === "string" && validSet.has(id)));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function loadSafeNumber(key) {
+      const n = Number(localStorage.getItem(key));
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+    }
+
+    let passedIds = loadSafeIdSet(KEYS.passed, VALID_LESSON_IDS);
+    let readIds = loadSafeIdSet(KEYS.read, VALID_LESSON_IDS);
+    let completedBooks = loadSafeIdSet(KEYS.books, VALID_BOOK_IDS);
+    let stars = loadSafeNumber(KEYS.stars);
+
+    let currentGrade = 2;
+    let currentLessonIdx = 0;
+    let currentBookIdx = 0;
+    let currentChapterIdx = 0;
+
+    const gradeSelect = document.getElementById("gradeSelect");
+    const lessonListEl = document.getElementById("lessonList");
+    const bookListEl = document.getElementById("bookList");
+    const nextBtn = document.getElementById("nextBtn");
+    const feedbackEl = document.getElementById("quizFeedback");
+    const alreadyPassedBanner = document.getElementById("alreadyPassedBanner");
+
+    function saveState() {
+      localStorage.setItem(KEYS.passed, JSON.stringify([...passedIds]));
+      localStorage.setItem(KEYS.read, JSON.stringify([...readIds]));
+      localStorage.setItem(KEYS.books, JSON.stringify([...completedBooks]));
+      localStorage.setItem(KEYS.stars, String(stars));
+    }
+
+    function getGradeProgress(grade) {
+      const list = CURRICULUM[grade] || [];
+      const done = list.filter((l) => passedIds.has(l.id)).length;
+      return { done, total: list.length };
+    }
+
+    function updateBadges() {
+      const gp = getGradeProgress(currentGrade);
+      const pct = gp.total ? Math.round((gp.done / gp.total) * 100) : 0;
+
+      document.getElementById("starsBadge").textContent = `⭐ ${stars} Stars`;
+      document.getElementById("gradeProgressBadge").textContent = `Grade ${currentGrade}: ${gp.done} / ${gp.total}`;
+      document.getElementById("progressBadge").textContent = `Overall: ${passedIds.size} / ${VALID_LESSON_IDS.size}`;
+      document.getElementById("booksBadge").textContent = `Books: ${completedBooks.size} / ${VALID_BOOK_IDS.size}`;
+      document.getElementById("gradeProgressBar").style.width = `${pct}%`;
+    }
+
+    function getNextTarget() {
+      const lessons = CURRICULUM[currentGrade] || [];
+      if (currentLessonIdx + 1 < lessons.length) {
+        return { grade: currentGrade, lessonIdx: currentLessonIdx + 1, label: "Next Lesson →" };
+      }
+      const grades = Object.keys(CURRICULUM).map(Number).sort((a, b) => a - b);
+      const nextGrade = grades.find((g) => g > currentGrade);
+      if (nextGrade !== undefined) {
+        return { grade: nextGrade, lessonIdx: 0, label: `Next Grade (Grade ${nextGrade}) →` };
+      }
+      return null;
+    }
+
+    function renderLessons() {
+      const lessons = CURRICULUM[currentGrade] || [];
+      document.getElementById("sidebarGradeLabel").textContent = `Grade ${currentGrade}`;
+      lessonListEl.innerHTML = "";
+
+      lessons.forEach((lesson, idx) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lesson-btn";
+        btn.setAttribute("aria-current", idx === currentLessonIdx ? "true" : "false");
+
+        const passed = passedIds.has(lesson.id);
+        btn.innerHTML = `<span><strong>${lesson.subject}:</strong> ${lesson.title}</span>${passed ? '<span class="done-pill">✓ Passed</span>' : ""}`;
+        btn.addEventListener("click", () => {
+          currentLessonIdx = idx;
+          renderLessons();
+          renderActiveLesson();
+        });
+        li.appendChild(btn);
+        lessonListEl.appendChild(li);
+      });
+    }
+
+    function renderActiveLesson() {
+      const lesson = (CURRICULUM[currentGrade] || [])[currentLessonIdx];
+      if (!lesson) return;
+
+      document.getElementById("lessonTag").textContent = `Grade ${currentGrade} • ${lesson.subject}`;
+      document.getElementById("lessonTitle").textContent = lesson.title;
+      document.getElementById("lessonBody").textContent = lesson.body;
+      document.getElementById("activityText").textContent = lesson.activity;
+      document.getElementById("activityBox").classList.toggle("show", readIds.has(lesson.id));
+
+      document.getElementById("videoTitle").textContent = lesson.videoTitle;
+      document.getElementById("lessonVideo").src = lesson.videoUrl;
+
+      const isPassed = passedIds.has(lesson.id);
+      alreadyPassedBanner.classList.toggle("show", isPassed);
+
+      document.getElementById("quizQuestion").textContent = lesson.quiz.question;
+      const opts = document.getElementById("quizOptions");
+      opts.innerHTML = "";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+
+      const nextTarget = getNextTarget();
+      if (isPassed && nextTarget) {
+        nextBtn.textContent = nextTarget.label;
+        nextBtn.classList.remove("hidden");
+      } else {
+        nextBtn.classList.add("hidden");
+      }
+
+      lesson.quiz.options.forEach((opt, i) => {
+        const lbl = document.createElement("label");
+        lbl.className = "option-label";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "quizOpt";
+        radio.value = String(i);
+        radio.addEventListener("change", () => {
+          feedbackEl.textContent = "";
+          feedbackEl.className = "feedback";
+        });
+        const span = document.createElement("span");
+        span.textContent = opt;
+        lbl.append(radio, span);
+        opts.appendChild(lbl);
+      });
+    }
+
+    function renderBooks() {
+      const books = BOOKS[currentGrade] || [];
+      document.getElementById("bookGradeLabel").textContent = `Grade ${currentGrade}`;
+      bookListEl.innerHTML = "";
+      books.forEach((book, idx) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lesson-btn";
+        btn.setAttribute("aria-current", idx === currentBookIdx ? "true" : "false");
+        btn.innerHTML = `<span><strong>${book.subject}:</strong> ${book.title}</span>${completedBooks.has(book.id) ? '<span class="done-pill">✓ Read</span>' : ""}`;
+        btn.addEventListener("click", () => {
+          currentBookIdx = idx;
+          currentChapterIdx = 0;
+          renderBooks();
+          renderActiveBook();
+        });
+        li.appendChild(btn);
+        bookListEl.appendChild(li);
+      });
+    }
+
+    function renderActiveBook() {
+      const books = BOOKS[currentGrade] || [];
+      const book = books[currentBookIdx] || books[0];
+      if (!book) return;
+      const chapter = book.chapters[currentChapterIdx] || book.chapters[0];
+
+      document.getElementById("bookTag").textContent = `Grade ${currentGrade} • ${book.subject}`;
+      document.getElementById("bookTitle").textContent = book.title;
+
+      const pills = document.getElementById("chapterPills");
+      pills.innerHTML = "";
+      book.chapters.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chapter-pill";
+        btn.setAttribute("aria-pressed", idx === currentChapterIdx ? "true" : "false");
+        btn.textContent = ch.heading.split(":")[0];
+        btn.addEventListener("click", () => {
+          currentChapterIdx = idx;
+          renderActiveBook();
+        });
+        pills.appendChild(btn);
+      });
+
+      document.getElementById("bookPage").innerHTML = `
+        <h3>${chapter.heading}</h3>
+        <p>${chapter.text}</p>
+        <div class="example-box"><strong>${chapter.example}</strong></div>
+      `;
+
+      const status = document.getElementById("bookStatus");
+      status.textContent = completedBooks.has(book.id) ? "Completed ✓" : "";
+      status.className = completedBooks.has(book.id) ? "feedback ok" : "feedback";
+    }
+
+    function switchMode(mode) {
+      document.querySelectorAll(".mode-tab").forEach((t) => {
+        t.setAttribute("aria-selected", t.dataset.mode === mode ? "true" : "false");
+      });
+      document.getElementById("lessonsMode").classList.toggle("hidden", mode !== "lessons");
+      document.getElementById("booksMode").classList.toggle("hidden", mode !== "books");
+      if (mode === "books") {
+        renderBooks();
+        renderActiveBook();
+      }
+    }
+
+    gradeSelect.addEventListener("change", () => {
+      currentGrade = Number(gradeSelect.value);
+      currentLessonIdx = 0;
+      currentBookIdx = 0;
+      currentChapterIdx = 0;
+      updateBadges();
+      renderLessons();
+      renderActiveLesson();
+      renderBooks();
+      renderActiveBook();
+    });
+
+    document.querySelectorAll(".mode-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+    });
+
+    document.getElementById("openBookForGradeBtn").addEventListener("click", () => switchMode("books"));
+
+    document.getElementById("finishReadingBtn").addEventListener("click", () => {
+      const lesson = CURRICULUM[currentGrade][currentLessonIdx];
+      if (!readIds.has(lesson.id)) {
+        readIds.add(lesson.id);
+        stars += 10;
+        saveState();
+        updateBadges();
+      }
+      document.getElementById("activityBox").classList.add("show");
+    });
+
+    document.getElementById("submitQuizBtn").addEventListener("click", () => {
+      const selected = document.querySelector('input[name="quizOpt"]:checked');
+      if (!selected) {
+        feedbackEl.textContent = "Please choose an answer first.";
+        feedbackEl.className = "feedback err";
+        return;
+      }
+
+      const lesson = CURRICULUM[currentGrade][currentLessonIdx];
+      if (Number(selected.value) === lesson.quiz.answerIndex) {
+        if (!passedIds.has(lesson.id)) {
+          passedIds.add(lesson.id);
+          stars += 20;
+          saveState();
+        }
+        alreadyPassedBanner.classList.add("show");
+        feedbackEl.textContent = `🎉 Correct! ${lesson.quiz.explanation}`;
+        feedbackEl.className = "feedback ok";
+        updateBadges();
+        renderLessons();
+
+        const nextTarget = getNextTarget();
+        if (nextTarget) {
+          nextBtn.textContent = nextTarget.label;
+          nextBtn.classList.remove("hidden");
+        }
+      } else {
+        feedbackEl.textContent = `Not quite. Hint: ${lesson.quiz.hint}`;
+        feedbackEl.className = "feedback err";
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const target = getNextTarget();
+      if (!target) return;
+      currentGrade = target.grade;
+      currentLessonIdx = target.lessonIdx;
+      gradeSelect.value = String(currentGrade);
+      updateBadges();
+      renderLessons();
+      renderActiveLesson();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("markBookReadBtn").addEventListener("click", () => {
+      const books = BOOKS[currentGrade] || [];
+      const book = books[currentBookIdx] || books[0];
+      if (!book) return;
+      if (!completedBooks.has(book.id)) {
+        completedBooks.add(book.id);
+        stars += 25;
+        saveState();
+        updateBadges();
+        renderBooks();
+      }
+      renderActiveBook();
+    });
+
+    document.getElementById("exportProgressBtn").addEventListener("click", () => {
+      const payload = {
+        passedIds: [...passedIds],
+        readIds: [...readIds],
+        completedBooks: [...completedBooks],
+        stars
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "nexa-learn-progress.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importFileInput = document.getElementById("importFileInput");
+    document.getElementById("importProgressBtn").addEventListener("click", () => importFileInput.click());
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (Array.isArray(data.passedIds)) {
+            passedIds = new Set(data.passedIds.filter((id) => VALID_LESSON_IDS.has(id)));
+          }
+          if (Array.isArray(data.readIds)) {
+            readIds = new Set(data.readIds.filter((id) => VALID_LESSON_IDS.has(id)));
+          }
+          if (Array.isArray(data.completedBooks)) {
+            completedBooks = new Set(data.completedBooks.filter((id) => VALID_BOOK_IDS.has(id)));
+          }
+          if (Number.isFinite(data.stars) && data.stars >= 0) {
+            stars = Math.floor(data.stars);
+          }
+          saveState();
+          updateBadges();
+          renderLessons();
+          renderActiveLesson();
+          renderBooks();
+          renderActiveBook();
+        } catch {
+          feedbackEl.textContent = "Could not import that file — please choose a valid NEXA Learn JSON export.";
+          feedbackEl.className = "feedback err";
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = "";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      passedIds.clear();
+      readIds.clear();
+      completedBooks.clear();
+      stars = 0;
+      Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
+      updateBadges();
+      renderLessons();
+      renderActiveLesson();
+      renderBooks();
+      renderActiveBook();
+    });
+
+    updateBadges();
+    renderLessons();
+    renderActiveLesson();
+    renderBooks();
+    renderActiveBook();
+  </script>
+</body>
+</html>
